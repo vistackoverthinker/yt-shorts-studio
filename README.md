@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ShortsForge Studio
+
+Turn long-form YouTube videos into **9:16 YouTube Shorts & Instagram Reels**, build **transformative commentary** that complies with YouTube Partner Program (YPP) Reused Content guidelines, and generate a complete **YouTube Channel Launch Kit**.
+
+## Features
+
+- **YouTube Link Analyzer (`/api/youtube`)**: Parses any YouTube link (`watch?v=`, `youtu.be/`, `live/`, `shorts/`), fetches metadata/chapters via `yt-dlp` (with oEmbed fallback), and generates high-retention 15–60s clip candidates.
+- **9:16 Vertical Studio & MP4 Renderer (`/api/clip`)**:
+  - **Split Reaction** (top source video + bottom commentary/hook layer)
+  - **Blur Fit** (blurred 9:16 background + sharp centered 16:9 frame)
+  - **Center Crop** (full-bleed 1080×1920 vertical crop)
+  - Burns in your hook banner and renders `1080×1920` `.mp4` files using `yt-dlp` + `ffmpeg`.
+- **Legal & YPP Monetization Audit**:
+  - Scores each clip (`0–100`) against YouTube Partner Program Reused Content rules (rights basis, original commentary, visual transformation, captions, attribution, <= 60s duration).
+  - Generates ready-to-paste description attribution & Fair Use / commentary disclaimers.
+- **YouTube Channel Generator**:
+  - Generates channel name ideas, `@handle`, niche positioning, SEO bio, content pillars, monetization strategy, and a weekly Shorts/Reels posting schedule.
+  - Exportable as `.md` or `.json`.
+
+## Prerequisites (for local MP4 rendering)
+
+The UI, clip planner, monetization scorer, and channel generator work out of the box with Node.js. To render downloadable `1080×1920` MP4 clips locally on macOS:
+
+```bash
+brew install yt-dlp ffmpeg
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000).

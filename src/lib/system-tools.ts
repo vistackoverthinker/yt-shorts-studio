@@ -170,7 +170,7 @@ export async function exportVerticalClip(params: {
   burnCaptions?: boolean;
   captionCues?: TranscriptSegment[];
 }): Promise<{ filename: string; downloadUrl: string; durationSec: number }> {
-  const exportsDir = path.join(process.cwd(), "public", "exports");
+  const exportsDir = path.join(os.tmpdir(), "yt-shorts-exports");
   await fs.mkdir(exportsDir, { recursive: true });
 
   const stamp = Date.now();
@@ -199,14 +199,14 @@ export async function exportVerticalClip(params: {
         "--download-sections",
         section,
         "-f",
-        "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
+        "bv*[height<=1080][vcodec^=avc1][ext=mp4]+ba[ext=m4a]/bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/b[height<=1080]/b",
         "--merge-output-format",
         "mp4",
         "-o",
         rawPath,
         params.url,
       ],
-      { timeout: 120000, env: EXEC_ENV }
+      { timeout: 300000, maxBuffer: 20 * 1024 * 1024, env: EXEC_ENV }
     );
 
     const filterComplex = buildFilterComplex(
@@ -219,6 +219,9 @@ export async function exportVerticalClip(params: {
     await execFileAsync(
       "ffmpeg",
       [
+        "-nostdin",
+        "-loglevel",
+        "warning",
         "-y",
         "-i",
         rawPath,
@@ -231,7 +234,7 @@ export async function exportVerticalClip(params: {
         "-c:v",
         "libx264",
         "-preset",
-        "fast",
+        "veryfast",
         "-crf",
         "23",
         "-c:a",
@@ -242,12 +245,12 @@ export async function exportVerticalClip(params: {
         String(durationSec),
         outPath,
       ],
-      { timeout: 120000, env: EXEC_ENV }
+      { timeout: 300000, maxBuffer: 20 * 1024 * 1024, env: EXEC_ENV }
     );
 
     return {
       filename: outFilename,
-      downloadUrl: `/exports/${outFilename}`,
+      downloadUrl: `/api/exports/${outFilename}`,
       durationSec,
     };
   } finally {

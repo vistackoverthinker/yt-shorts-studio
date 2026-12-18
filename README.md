@@ -33,3 +33,11 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Deploy to the Web (Railway / Render / Fly.io)
+
+This repo includes a `Dockerfile` with **Node.js, `yt-dlp`, and `ffmpeg`** pre-installed so 9:16 MP4 rendering works on the web:
+
+1. Create a new project on **Railway** or **Render** (Web Service -> Docker).
+2. Connect `vistackoverthinker/yt-shorts-studio` (`main` branch).
+3. Deploy — the container exposes port `3000` (and honors the platform's `PORT` env var).

@@ -1,0 +1,6 @@
+node_modules
+.next
+.git
+public/exports
+*.log
+.DS_Store

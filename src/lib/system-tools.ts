@@ -6,6 +6,11 @@ import type { AspectLayout, VideoChapter, VideoMetadata } from "@/types/studio";
 
 const execFileAsync = promisify(execFile);
 
+const EXEC_ENV: NodeJS.ProcessEnv = {
+  ...process.env,
+  PATH: `/opt/homebrew/bin:/usr/local/bin:${process.env.PATH ?? "/usr/bin:/bin"}`,
+};
+
 export interface ToolAvailability {
   ytdlp: boolean;
   ffmpeg: boolean;
@@ -13,7 +18,7 @@ export interface ToolAvailability {
 
 async function hasBinary(bin: string, flag: string): Promise<boolean> {
   try {
-    await execFileAsync(bin, [flag], { timeout: 5000 });
+    await execFileAsync(bin, [flag], { timeout: 5000, env: EXEC_ENV });
     return true;
   } catch {
     return false;
@@ -36,7 +41,7 @@ export async function fetchMetadataWithYtDlp(
     const { stdout } = await execFileAsync(
       "yt-dlp",
       ["--dump-single-json", "--no-playlist", "--skip-download", url],
-      { timeout: 20000, maxBuffer: 10 * 1024 * 1024 }
+      { timeout: 20000, maxBuffer: 10 * 1024 * 1024, env: EXEC_ENV }
     );
     const data = JSON.parse(stdout);
     const chapters: VideoChapter[] = Array.isArray(data.chapters)
@@ -135,7 +140,7 @@ export async function exportVerticalClip(params: {
         rawPath,
         params.url,
       ],
-      { timeout: 120000 }
+      { timeout: 120000, env: EXEC_ENV }
     );
 
     const filterComplex = buildFilterComplex(
@@ -170,7 +175,7 @@ export async function exportVerticalClip(params: {
         String(durationSec),
         outPath,
       ],
-      { timeout: 120000 }
+      { timeout: 120000, env: EXEC_ENV }
     );
 
     return {

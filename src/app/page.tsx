@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChannelBlueprintPanel } from "@/components/ChannelBlueprintPanel";
 import { MonetizationPanel } from "@/components/MonetizationPanel";
 import { VerticalPreview } from "@/components/VerticalPreview";
+import { sliceAndChunkCaptions } from "@/lib/captions";
 import { generateChannelBlueprint } from "@/lib/channel-generator";
 import { auditClipMonetization } from "@/lib/monetization";
 import { formatTimestamp } from "@/lib/youtube";
@@ -132,6 +133,25 @@ export default function Home() {
     [clips, selectedClipId]
   );
 
+  const syncedCaptionCues = useMemo(
+    () =>
+      sliceAndChunkCaptions(
+        metadata.transcriptSegments,
+        selectedClip.startSec,
+        selectedClip.endSec
+      ),
+    [metadata.transcriptSegments, selectedClip.startSec, selectedClip.endSec]
+  );
+
+  const exportCaptionCues = useMemo(() => {
+    if (syncedCaptionCues.length > 0) return syncedCaptionCues;
+    const duration = Math.max(1, selectedClip.endSec - selectedClip.startSec);
+    const fallbackText = (selectedClip.captionsText || selectedClip.hookLine).trim();
+    return fallbackText
+      ? [{ startSec: 0, endSec: duration, text: fallbackText }]
+      : [];
+  }, [syncedCaptionCues, selectedClip]);
+
   const audit = useMemo(
     () =>
       auditClipMonetization({
@@ -240,6 +260,8 @@ export default function Home() {
           layout: selectedClip.layout,
           overlayBanner: selectedClip.overlayBanner,
           hookLine: selectedClip.hookLine,
+          burnCaptions: showCaptions,
+          captionCues: exportCaptionCues,
         }),
       });
       const data = await res.json();
@@ -541,7 +563,16 @@ export default function Home() {
               </div>
 
               <label className="flex items-center justify-between text-xs text-zinc-300 cursor-pointer">
-                <span>Show burned-in captions</span>
+                <span>
+                  Burned-in auto-captions{" "}
+                  <span className="text-[10px] text-sky-400 font-mono">
+                    (
+                    {syncedCaptionCues.length > 0
+                      ? `${syncedCaptionCues.length} synced cues`
+                      : "fallback banner"}
+                    )
+                  </span>
+                </span>
                 <input
                   type="checkbox"
                   checked={showCaptions}
@@ -549,6 +580,22 @@ export default function Home() {
                   className="h-4 w-4 accent-sky-500"
                 />
               </label>
+
+              {showCaptions && syncedCaptionCues.length === 0 && (
+                <div>
+                  <label className="block text-[11px] text-zinc-400 mb-1">
+                    Caption Overlay Text (no YouTube transcript found)
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedClip.captionsText}
+                    onChange={(e) =>
+                      updateSelectedClip({ captionsText: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Render MP4 Action */}

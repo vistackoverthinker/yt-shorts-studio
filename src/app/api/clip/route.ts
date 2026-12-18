@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkToolAvailability, exportVerticalClip } from "@/lib/system-tools";
 import { extractYouTubeVideoId } from "@/lib/youtube";
-import type { AspectLayout } from "@/types/studio";
+import type { AspectLayout, TranscriptSegment } from "@/types/studio";
 
 export async function POST(request: Request) {
   try {
@@ -12,6 +12,8 @@ export async function POST(request: Request) {
       layout?: AspectLayout;
       overlayBanner?: string;
       hookLine?: string;
+      burnCaptions?: boolean;
+      captionCues?: TranscriptSegment[];
     };
 
     const videoId = extractYouTubeVideoId(body.url ?? "");
@@ -52,6 +54,19 @@ export async function POST(request: Request) {
         ? body.layout
         : "split_reaction";
 
+    const captionCues: TranscriptSegment[] = Array.isArray(body.captionCues)
+      ? body.captionCues
+          .filter(
+            (c) =>
+              typeof c?.startSec === "number" &&
+              typeof c?.endSec === "number" &&
+              typeof c?.text === "string" &&
+              c.endSec > c.startSec &&
+              c.text.trim().length > 0
+          )
+          .slice(0, 120)
+      : [];
+
     const result = await exportVerticalClip({
       url: `https://www.youtube.com/watch?v=${videoId}`,
       videoId,
@@ -60,6 +75,8 @@ export async function POST(request: Request) {
       layout,
       overlayBanner: (body.overlayBanner ?? "SHORTS BREAKDOWN").slice(0, 64),
       hookLine: (body.hookLine ?? "Original Commentary").slice(0, 64),
+      burnCaptions: Boolean(body.burnCaptions),
+      captionCues,
     });
 
     return NextResponse.json(result);
